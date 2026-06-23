@@ -1,0 +1,32 @@
+[build]
+  # Install backend deps (for the Netlify Function) then build the frontend
+  command = "cd iq-matters-backend && npm install && cd ../iq-matters-frontend && npm install && npm run build"
+  publish = "iq-matters-frontend/dist"
+
+[functions]
+  directory = "iq-matters-backend/netlify/functions"
+  node_bundler = "esbuild"
+
+# Route API calls to the Express-backed serverless function
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+
+# Route file-serve requests to the function (UPLOAD_STORAGE=database serves from MySQL)
+[[redirects]]
+  from = "/uploads/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+
+# Expose the health endpoint without the /api prefix for monitoring
+[[redirects]]
+  from = "/health"
+  to = "/.netlify/functions/api/health"
+  status = 200
+
+# SPA fallback — all other paths serve the React app
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
