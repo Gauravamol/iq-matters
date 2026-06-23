@@ -8,8 +8,10 @@ function normalizeApiBaseUrl(value) {
   return normalizedValue.replace(/\/+$/, "");
 }
 
+// In production on Netlify, /api/* is redirected to the serverless function.
+// Set VITE_API_BASE_URL to override (e.g. for a standalone external backend).
 export const API_BASE_URL = normalizeApiBaseUrl(
-  import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? "http://localhost:3000" : "")
+  import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? "http://localhost:3000" : "/api")
 );
 
 function buildApiUrl(path) {
